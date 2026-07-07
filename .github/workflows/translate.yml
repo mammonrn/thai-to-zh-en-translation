@@ -1,0 +1,35 @@
+name: Translate Thai Messages to Chinese/English
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'   # ทุก 5 นาที ตลอดวัน (เวลาใน cron เป็น UTC เสมอ)
+  workflow_dispatch: {}      # กดรันเองได้จากแท็บ Actions
+
+permissions:
+  contents: write
+
+concurrency:
+  group: telegram-translate-bot
+  cancel-in-progress: false
+
+jobs:
+  poll:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run bot
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+        run: python translate_bot.py
+
+      - name: Commit updated state.json
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "update state.json"
+          file_pattern: state.json
